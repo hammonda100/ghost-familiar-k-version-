@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twin</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Setup Wizard -->
+        <div id="setup-panel" class="panel hidden">
+            <div class="setup-container">
+                <h1>Twin</h1>
+                <p class="subtitle">Your local digital twin</p>
+
+                <div class="wizard-steps">
+                    <div class="step-indicator">
+                        <div class="step-dot active" data-step="1"></div>
+                        <div class="step-line"></div>
+                        <div class="step-dot" data-step="2"></div>
+                        <div class="step-line"></div>
+                        <div class="step-dot" data-step="3"></div>
+                    </div>
+
+                    <!-- Step 1: Vault -->
+                    <div class="step-content active" data-step="1">
+                        <h2>Connect your Obsidian vault</h2>
+                        <p>Twin reads your notes to learn your thinking patterns.</p>
+                        <div class="input-group">
+                            <input type="text" id="vault-path" placeholder="~/Documents/Obsidian Vault" />
+                            <button id="pick-vault-btn" class="btn-secondary">Browse</button>
+                        </div>
+                        <button id="step1-next" class="btn-primary">Continue</button>
+                    </div>
+
+                    <!-- Step 2: LLM -->
+                    <div class="step-content" data-step="2">
+                        <h2>Choose your AI engine</h2>
+                        <div class="llm-options">
+                            <div class="llm-option selected" data-provider="ollama">
+                                <div class="llm-header">
+                                    <span class="llm-name">Ollama</span>
+                                    <span id="ollama-status" class="status-badge">Checking...</span>
+                                </div>
+                                <p class="llm-desc">Local LLM — no API key needed</p>
+                                <select id="ollama-model">
+                                    <option value="llama3">llama3</option>
+                                    <option value="mistral">mistral</option>
+                                    <option value="codellama">codellama</option>
+                                </select>
+                            </div>
+                            <div class="llm-option" data-provider="openai">
+                                <div class="llm-header">
+                                    <span class="llm-name">OpenAI</span>
+                                </div>
+                                <p class="llm-desc">GPT-4 / GPT-3.5 via API</p>
+                                <input type="password" id="openai-key" placeholder="sk-..." />
+                            </div>
+                            <div class="llm-option" data-provider="anthropic">
+                                <div class="llm-header">
+                                    <span class="llm-name">Anthropic</span>
+                                </div>
+                                <p class="llm-desc">Claude via API</p>
+                                <input type="password" id="anthropic-key" placeholder="sk-ant-..." />
+                            </div>
+                        </div>
+                        <button id="step2-next" class="btn-primary">Continue</button>
+                    </div>
+
+                    <!-- Step 3: Screen Observation -->
+                    <div class="step-content" data-step="3">
+                        <h2>Screen observation</h2>
+                        <p>Twin can watch your screen to learn context. This is <strong>off by default</strong>.</p>
+                        <div class="toggle-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="screen-obs-toggle" />
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Enable screen observation</span>
+                            </label>
+                        </div>
+                        <p class="fine-print">When on, Twin captures periodic screenshots to understand what you're working on. All processing is local.</p>
+                        <button id="finish-setup" class="btn-primary">Create Twin</button>
+                    </div>
+                </div>
+
+                <!-- Progress -->
+                <div id="bootstrap-progress" class="hidden">
+                    <h2>Learning from your data...</h2>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p id="progress-label" class="progress-label">Initializing...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Presence / Main UI -->
+        <div id="presence-panel" class="panel hidden">
+            <div class="presence-layout">
+                <div class="presence-left">
+                    <canvas id="presence-canvas" width="300" height="300"></canvas>
+                    <div class="presence-meta">
+                        <span id="presence-form-name" class="form-name">Breathing Glyph</span>
+                    </div>
+                </div>
+                <div class="presence-right">
+                    <div class="observations">
+                        <h3>Recent thoughts</h3>
+                        <div id="observations-feed" class="feed">
+                            <div class="observation empty">Waiting for signals...</div>
+                        </div>
+                    </div>
+                    <div class="concepts">
+                        <h3>Top concepts</h3>
+                        <div id="concepts-list" class="tag-cloud"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-bar">
+                <input type="text" id="chat-input" placeholder="Say something to your twin..." />
+                <button id="chat-send" class="btn-icon">→</button>
+            </div>
+        </div>
+
+        <!-- Chat Overlay -->
+        <div id="chat-panel" class="panel hidden">
+            <div class="chat-header">
+                <button id="chat-close" class="btn-icon">✕</button>
+                <span class="chat-title">Conversation</span>
+            </div>
+            <div class="chat-layout">
+                <div class="chat-main">
+                    <div id="chat-messages" class="messages"></div>
+                    <div class="chat-input-area">
+                        <textarea id="chat-textarea" placeholder="Type your message..."></textarea>
+                        <button id="chat-submit" class="btn-primary">Send</button>
+                    </div>
+                </div>
+                <div class="chat-context">
+                    <h4>Context</h4>
+                    <div id="context-concepts" class="context-section"></div>
+                    <div id="context-notes" class="context-section"></div>
+                    <div id="context-recent" class="context-section"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/presence.js"></script>
+    <script src="/static/chat.js"></script>
+    <script src="/static/setup.js"></script>
+</body>
+</html>
